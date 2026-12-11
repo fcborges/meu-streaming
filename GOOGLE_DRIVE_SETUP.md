@@ -1,0 +1,3 @@
+# Configuração OAuth
+
+Habilite Google Drive API no Google Cloud Console. Configure consentimento externo em teste e adicione sua conta como usuária de teste. Crie cliente OAuth Android com package br.com.borges.meustreaming e SHA-1 do APK (exibido no build). O escopo drive.readonly é restrito e permite leitura de todo o Drive; filtro por pasta ainda não implementado. Não publique chaves privadas. Configure assinatura estável antes de distribuir atualizações; a chave debug do runner pode mudar. O app não copia vídeos. Build e OAuth precisam de testes.
