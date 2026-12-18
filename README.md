@@ -4,23 +4,21 @@ Catálogo pessoal instalável no Chrome, com reprodução de arquivos privados d
 
 ## Publicar a PWA
 
-Use Cloudflare Pages com integração Git:
+Use GitHub Pages com o workflow `.github/workflows/pages.yml` (sem build):
 
-- Repositório: `fcborges/meu-streaming`
-- Branch de produção: `main`
-- Preset: None
-- Diretório raiz: o padrão (raiz do repositório)
-- Comando de build: `exit 0`
-- Diretório de saída: `public`
+1. Abra https://github.com/fcborges/meu-streaming/settings/pages.
+2. Em Build and deployment / Source, selecione GitHub Actions.
+3. Em Actions, execute o workflow Publicar Meu Streaming na branch main (Run workflow), caso ainda não tenha sido publicado.
+4. Após o deploy bem-sucedido, confirme o endereço exibido em Pages. O endereço padrão é https://fcborges.github.io/meu-streaming/.
 
-O projeto não precisa de R2, banco de dados, Worker pago nem APK. Os vídeos continuam exclusivamente no Google Drive. A hospedagem e o Drive estão sujeitos às próprias franquias e condições. Não é necessário tornar nenhum arquivo público.
+Somente a pasta `public` será publicada. O GitHub Pages pode exigir repositório público ou plano elegível; não é necessário compartilhar os vídeos publicamente. O projeto não precisa de Cloudflare, R2, banco de dados, Worker pago nem APK. Os vídeos continuam exclusivamente no Google Drive. A hospedagem e o Drive estão sujeitos às próprias franquias e condições.
 
 ## Obter o cliente OAuth Web
 
 1. Abra https://console.cloud.google.com e crie ou selecione um projeto.
 2. Habilite a **Google Drive API**.
 3. Configure a tela de consentimento OAuth (Google Auth Platform). Para conta pessoal, use público externo em teste e adicione seu e-mail como usuário de teste.
-4. Crie um cliente OAuth do tipo **Aplicativo da Web**, não Android. Em origens JavaScript autorizadas, cadastre exatamente a origem HTTPS publicada pelo Cloudflare (por exemplo, https://seu-projeto.pages.dev, sem caminho ou barra final). Para teste local, adicione http://localhost:8000.
+4. Crie um cliente OAuth do tipo **Aplicativo da Web**, não Android. Em origens JavaScript autorizadas, cadastre exatamente a origem HTTPS do GitHub Pages (https://fcborges.github.io, sem caminho ou barra final). Para teste local, adicione http://localhost:8000.
 5. Copie somente o **ID do cliente** (terminado em .apps.googleusercontent.com); não copie nem compartilhe o segredo. Abra Ajustes da PWA e cole o ID. Salve e toque em Conectar Google Drive.
 6. Selecione a pasta Filmes no navegador de pastas, ou cole o link de uma pasta privada nos Ajustes. O catálogo inclui vídeos diretamente na pasta e nas subpastas; use Atualizar após adicionar arquivos no Google Drive.
 
