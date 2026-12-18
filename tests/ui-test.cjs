@@ -1,0 +1,32 @@
+const { chromium } = require('playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{}),headless:true,args:['--no-sandbox']});
+ const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'allow'});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('https://accounts.google.com/gsi/client',route=>route.fulfill({status:200,contentType:'application/javascript',body:"window.google={accounts:{oauth2:{initTokenClient:({callback})=>({requestAccessToken:()=>callback({access_token:'mock-token',expires_in:3600})}),hasGrantedAllScopes:()=>true,revoke:(t,c)=>c()}}}"}));
+ await page.route('https://www.googleapis.com/drive/v3/**',async route=>{
+   const u=new URL(route.request().url), q=u.searchParams.get('q')||'';
+   let body={files:[]};
+   if(u.pathname.endsWith('/files/folder123'))body={id:'folder123',name:'Filmes',mimeType:'application/vnd.google-apps.folder'};
+   else if(q.includes("'folder123' in parents"))body={files:[{id:'v1',name:'Aventura.mp4',mimeType:'video/mp4',size:'300000',videoMediaMetadata:{durationMillis:'2400000'},capabilities:{canDownload:true}},{id:'f2',name:'Infantil',mimeType:'application/vnd.google-apps.folder'}]};
+   else if(q.includes("'f2' in parents"))body={files:[{id:'v2',name:'Animação.mp4',mimeType:'video/mp4',size:'300000',capabilities:{canDownload:true}}]};
+   else if(q.includes("'root' in parents"))body={files:[{id:'folder123',name:'Filmes'}]};
+   await route.fulfill({json:body,headers:{'Access-Control-Allow-Origin':'*'}});
+ });
+ await page.goto('http://127.0.0.1:8000/');
+ await page.locator('#settings').click();await page.locator('#client-id').fill('demo.apps.googleusercontent.com');
+ await page.locator('#settings-form button[type=submit]').click();
+ await page.locator('#connect').click();await page.getByRole('button',{name:'▱  Filmes'}).click();
+ await page.locator('#folder-select').click();
+ await page.getByText('2 vídeo(s) na pasta Filmes.').waitFor();
+ assert.equal(await page.locator('#catalog .movie').count(),2);
+ await page.locator('#search').fill('Aventura');assert.equal(await page.locator('#catalog .movie').count(),1);
+ await page.locator('#search').fill('');await page.locator('#category').selectOption('Infantil');assert.equal(await page.locator('#catalog .movie').count(),1);
+ await page.locator('#category').selectOption('');
+ await page.screenshot({path:'/tmp/meu-streaming-mobile.png',fullPage:true});
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await page.reload();await page.locator('#connect').click();await page.getByText('2 vídeo(s) na pasta Filmes.').waitFor();
+ assert.equal(await page.locator('#catalog .movie').count(),2);
+ assert.equal(errors.length,0,errors.join('\n'));await browser.close();console.log('PASS: OAuth simulado, seleção e persistência da pasta, catálogo recursivo, busca, categoria e layout mobile.');
+})().catch(e=>{console.error(e);process.exit(1)});
